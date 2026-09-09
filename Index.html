@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dashboard">
+<meta name="theme-color" content="#ECEFF3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ECEFF3; --panel:#FFFFFF; --ink:#161E27; --ink2:#55636F; --ink3:#8996A3;
+  --rule:#D8DFE6; --deep:#33506F; --teal:#1B7A6B; --amber:#B07A16; --rust:#B0512A; --plum:#6B4C86;
+  --tint:#EDF1F4; --skyA:#7F94AC;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);
+     font-family:'Inter',-apple-system,system-ui,sans-serif;font-size:15px;line-height:1.5;
+     -webkit-text-size-adjust:100%;padding-bottom:46px;}
+button{font:inherit;cursor:pointer;}
+:focus-visible{outline:2px solid var(--deep);outline-offset:2px;}
+.tab{font-variant-numeric:tabular-nums;}
+.hide{display:none !important;}
+
+.band{background:linear-gradient(160deg,var(--tint) 0%,var(--bg) 78%);
+      border-bottom:1px solid var(--rule);padding:24px 20px 20px;
+      padding-top:calc(24px + env(safe-area-inset-top));}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;}
+h1{font-family:'Newsreader',Georgia,serif;font-weight:300;font-size:40px;line-height:1.05;
+   letter-spacing:-.015em;margin:0;display:flex;align-items:center;gap:13px;flex-wrap:wrap;}
+h1 em{font-style:italic;}
+.badge{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--rule);
+       border-radius:100px;padding:5px 14px 5px 8px;font-family:'Inter',sans-serif;font-size:17px;
+       font-weight:500;line-height:1;box-shadow:0 1px 2px rgba(22,30,39,.06);}
+.when{margin:9px 0 0;color:var(--ink2);font-size:14px;}
+.refresh{border:1px solid var(--deep);background:var(--deep);color:#fff;padding:9px 16px;
+         font-size:14px;font-weight:500;border-radius:2px;}
+
+.wx{margin-top:18px;background:var(--panel);border:1px solid var(--rule);border-radius:3px;
+    padding:13px 16px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;}
+.wx .cur{display:flex;align-items:center;gap:11px;}
+.wx .deg{font-family:'Newsreader',Georgia,serif;font-size:38px;line-height:1;font-weight:300;}
+.wx .cond{font-size:13px;color:var(--ink2);max-width:17ch;}
+.fc{display:flex;gap:6px;flex-wrap:wrap;}
+.fd{text-align:center;min-width:58px;padding:7px 4px;border-radius:3px;background:var(--tint);}
+.fd .dd{font-size:11.5px;color:var(--ink2);font-weight:500;}
+.fd .hh{font-size:14.5px;font-weight:500;}
+.fd .ll{font-size:12.5px;color:var(--ink3);}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:15px 20px 0;align-items:start;}
+.card{background:var(--panel);border:1px solid var(--rule);padding:15px 17px 17px;border-radius:3px;}
+.card.wide{grid-column:1 / -1;}
+.chead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+       padding-bottom:9px;border-bottom:1px solid var(--rule);margin-bottom:12px;}
+.chead h2{margin:0;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.chead h2::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--accent,var(--deep));}
+.meta{font-size:12.5px;color:var(--ink3);}
+
+.segs{display:flex;border:1px solid var(--rule);border-radius:2px;overflow:hidden;}
+.segs button{border:0;background:none;padding:4px 11px;font-size:12.5px;color:var(--ink2);}
+.segs button+button{border-left:1px solid var(--rule);}
+.segs button[aria-pressed="true"]{background:var(--deep);color:#fff;}
+
+.ghost{border:1px solid var(--rule);background:#F7F9FB;color:var(--deep);padding:8px 14px;
+       font-size:13.5px;font-weight:500;border-radius:2px;}
+.ghost:disabled{opacity:.5;cursor:default;}
+.err{font-size:13.5px;color:#9E2B25;}
+.ok{font-size:13px;color:var(--teal);font-weight:500;}
+.muted{color:var(--ink2);font-size:14px;margin:6px 0 0;}
+.skel{height:13px;background:#E7ECF1;margin:11px 0;border-radius:2px;}
+.skel.s2{width:72%;} .skel.s3{width:86%;}
+
+.trow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:15px;}
+.tcell{padding:12px 14px;border-radius:3px;border:1px solid var(--rule);
+       border-top:3px solid var(--c);background:var(--bgc);}
+.tcell .k{font-size:12px;color:var(--ink2);font-weight:500;}
+.tcell .v{font-size:26px;font-weight:600;letter-spacing:-.02em;margin-top:3px;color:var(--c);}
+.tcell .v small{font-size:15px;color:var(--ink3);font-weight:400;}
+.tcell .s{font-size:12px;color:var(--ink3);margin-top:1px;}
+.bar{height:7px;background:#fff;border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin-top:9px;}
+.bar i{display:block;height:100%;background:var(--c);}
+
+.entry{border-top:1px solid var(--rule);padding-top:14px;}
+.entry h3{margin:0 0 10px;font-size:14px;font-weight:600;}
+.setrow{display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
+.setrow input{width:54px;border:1px solid var(--rule);border-bottom:2px solid var(--deep);
+              padding:9px 8px;font:inherit;font-size:16px;text-align:center;border-radius:2px;
+              background:#FBFCFD;color:var(--ink);}
+.tot{font-size:13.5px;color:var(--deep);font-weight:500;margin-left:2px;}
+.lrow{display:flex;gap:9px;align-items:center;margin-top:12px;flex-wrap:wrap;}
+.lrow input{width:88px;border:1px solid var(--rule);border-bottom:2px solid var(--teal);
+            padding:9px 9px;font:inherit;font-size:16px;border-radius:2px;background:#FBFCFD;color:var(--ink);}
+.lrow label{font-size:13.5px;color:var(--ink2);}
+.saverow{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap;align-items:center;}
+.save{border:1px solid var(--teal);background:var(--teal);color:#fff;padding:9px 17px;
+      font-size:14px;font-weight:500;border-radius:2px;}
+.save:disabled{opacity:.55;cursor:default;}
+
+.spr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px;}
+.pip2{width:30px;height:30px;border:1px solid var(--rule);border-radius:3px;display:grid;
+      place-items:center;font-size:12.5px;color:var(--ink3);background:#fff;}
+.pip2.on{background:var(--amber);border-color:var(--amber);color:#fff;}
+
+ul.plain{list-style:none;margin:0;padding:0;}
+ul.plain li{padding:9px 0;border-bottom:1px solid #EDF1F4;}
+ul.plain li:last-child{border-bottom:0;}
+.ev{display:grid;grid-template-columns:78px 1fr;gap:12px;}
+.ev .t{font-size:13px;color:var(--deep);font-weight:500;}
+.ev .d{font-size:11.5px;color:var(--ink3);}
+.ev .ti{font-size:14.5px;}
+.ev .w{font-size:12.5px;color:var(--ink3);}
+.rm .ti{font-size:14.5px;}
+.rm .due{font-size:12.5px;color:var(--amber);font-weight:500;}
+.rm .lst{font-size:12px;color:var(--ink3);}
+
+.wk{display:flex;align-items:center;gap:10px;cursor:pointer;}
+.wk input{width:18px;height:18px;accent-color:var(--plum);flex:none;}
+.wk input:disabled{opacity:.6;}
+.wk .ti{flex:1;font-size:14.5px;}
+.wk .cat{font-size:11.5px;color:var(--ink3);background:var(--tint);padding:2px 8px;border-radius:100px;}
+.wk .times{font-size:12px;color:var(--ink3);}
+
+.foot{margin:16px 20px 0;font-size:12.5px;color:var(--ink3);max-width:70ch;}
+
+@media (max-width:820px){
+  .band{padding:18px 14px;padding-top:calc(18px + env(safe-area-inset-top));}
+  .grid,.foot{margin-left:14px;margin-right:14px;}
+  h1{font-size:30px;}
+  .grid{grid-template-columns:1fr;}
+  .trow{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="band">
+  <div class="top">
+    <div>
+      <h1><span id="greet">Hello</span>, <em>Chris</em><span id="badge"></span></h1>
+      <p class="when" id="when"></p>
+    </div>
+    <button class="refresh" id="refreshBtn">Refresh</button>
+  </div>
+  <div class="wx" id="wx"><span class="meta">Loading the forecast…</span></div>
+</div>
+
+<div class="grid">
+
+  <section class="card wide" style="--accent:var(--rust)">
+    <div class="chead"><h2>Training</h2><span class="meta" id="trMeta">Bodyweight_Tracker</span></div>
+    <div id="trBody"><div class="skel"></div><div class="skel s3"></div><div class="skel s2"></div></div>
+  </section>
+
+  <section class="card" style="--accent:var(--deep)">
+    <div class="chead">
+      <h2>Schedule</h2>
+      <div class="segs">
+        <button id="spanToday" aria-pressed="true">Today</button>
+        <button id="spanWeek" aria-pressed="false">Next 7 days</button>
+      </div>
+    </div>
+    <div id="evBody"><div class="skel"></div><div class="skel s3"></div></div>
+  </section>
+
+  <section class="card" style="--accent:var(--amber)">
+    <div class="chead"><h2>Reminders</h2><span class="meta" id="rmMeta">From your phone</span></div>
+    <div id="rmBody"><div class="skel"></div><div class="skel s2"></div></div>
+  </section>
+
+  <section class="card" style="--accent:var(--plum)">
+    <div class="chead"><h2>Weeklies</h2><span class="meta" id="wkMeta">This week</span></div>
+    <div id="wkBody"><div class="skel"></div><div class="skel s2"></div></div>
+  </section>
+
+</div>
+
+<p class="foot">Training entries write straight into the Bodyweight_Tracker sheet. Weeklies write into the
+Weeklies sheet and reset automatically each week. Reminders arrive from the Shortcut on your phone. Weather
+comes from Open-Meteo.</p>
+
+<script>
+/* ---------- weather icons ---------- */
+var SKY = {
+  clear:{a:'#F0A93B',b:'#F6C765',tint:'#FDF3E0',label:'Clear'},
+  night:{a:'#6C74A8',b:'#9AA2CE',tint:'#EDEEF6',label:'Clear'},
+  partly:{a:'#F0A93B',b:'#93A9C0',tint:'#F3F1EA',label:'Partly cloudy'},
+  cloud:{a:'#7F94AC',b:'#A9BACB',tint:'#EDF1F4',label:'Cloudy'},
+  rain:{a:'#3C7BB5',b:'#6BA3D6',tint:'#E7F0F8',label:'Rain'},
+  storm:{a:'#5D55A0',b:'#E0A93B',tint:'#EEEBF5',label:'Thunderstorms'},
+  snow:{a:'#6EA6CE',b:'#C5DFF0',tint:'#EEF5FA',label:'Snow'},
+  fog:{a:'#93A2AE',b:'#BCC7D0',tint:'#EFF1F3',label:'Fog'}
+};
+
+function kindFromCode(code, night){
+  if (code === 0) return night ? 'night' : 'clear';
+  if (code === 1 || code === 2) return night ? 'night' : 'partly';
+  if (code === 3) return 'cloud';
+  if (code === 45 || code === 48) return 'fog';
+  if (code >= 95) return 'storm';
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+  return 'cloud';
+}
+
+function icon(kind, size){
+  var s = SKY[kind] || SKY.cloud, o = '';
+  function ray(cx,cy,r1,r2,c){var g='';[0,45,90,135,180,225,270,315].forEach(function(d){
+    var t=d*Math.PI/180;g+='<line x1="'+(cx+r1*Math.cos(t))+'" y1="'+(cy+r1*Math.sin(t))+'" x2="'+
+    (cx+r2*Math.cos(t))+'" y2="'+(cy+r2*Math.sin(t))+'" stroke="'+c+'" stroke-width="1.9" stroke-linecap="round"/>';});
+    return g;}
+  if (kind==='clear') o = '<circle cx="16" cy="16" r="6.2" fill="'+s.b+'" stroke="'+s.a+'" stroke-width="1.8"/>'+ray(16,16,9.4,12.6,s.a);
+  else if (kind==='night') o = '<path d="M21.5 20.6A8.4 8.4 0 0 1 12.4 8a9.6 9.6 0 1 0 11.9 13.4 8.4 8.4 0 0 1-2.8-.8Z" fill="'+s.b+'" stroke="'+s.a+'" stroke-width="1.7"/>';
+  else if (kind==='partly') o = '<circle cx="12" cy="12" r="4.6" fill="#F6C765" stroke="#F0A93B" stroke-width="1.7"/>'+
+      '<path d="M11 24h11.4a4.3 4.3 0 0 0 .3-8.6 6 6 0 0 0-11.4 1.3A3.7 3.7 0 0 0 11 24Z" fill="'+s.b+'" stroke="'+s.a+'" stroke-width="1.7"/>';
+  else if (kind==='cloud') o = '<path d="M9.5 24.5h13a4.8 4.8 0 0 0 .4-9.6 6.7 6.7 0 0 0-12.8 1.5 4.1 4.1 0 0 0-.6 8.1Z" fill="'+s.b+'" stroke="'+s.a+'" stroke-width="1.8"/>';
+  else if (kind==='rain') o = '<path d="M9.5 20h13a4.6 4.6 0 0 0 .4-9.2 6.5 6.5 0 0 0-12.4 1.4A4 4 0 0 0 9.5 20Z" fill="#D5E5F3" stroke="'+s.a+'" stroke-width="1.8"/>'+
+      '<line x1="11" y1="23" x2="9.2" y2="27.5" stroke="'+s.b+'" stroke-width="1.9" stroke-linecap="round"/>'+
+      '<line x1="16" y1="23" x2="14.2" y2="27.5" stroke="'+s.b+'" stroke-width="1.9" stroke-linecap="round"/>'+
+      '<line x1="21" y1="23" x2="19.2" y2="27.5" stroke="'+s.b+'" stroke-width="1.9" stroke-linecap="round"/>';
+  else if (kind==='storm') o = '<path d="M9.5 19h13a4.6 4.6 0 0 0 .4-9.2 6.5 6.5 0 0 0-12.4 1.4A4 4 0 0 0 9.5 19Z" fill="#DCD8EE" stroke="'+s.a+'" stroke-width="1.8"/>'+
+      '<path d="M17 20.5 13 26h3.4l-1.2 4.4 5-6.2h-3.4l1.4-3.7Z" fill="'+s.b+'" stroke="'+s.b+'" stroke-width="1.1" stroke-linejoin="round"/>';
+  else if (kind==='snow'){ o = '<path d="M9.5 19.5h13a4.6 4.6 0 0 0 .4-9.2 6.5 6.5 0 0 0-12.4 1.4 4 4 0 0 0-1 7.8Z" fill="#E4F1F9" stroke="'+s.a+'" stroke-width="1.8"/>';
+      [11.5,16,20.5].forEach(function(x){o+='<g stroke="'+s.a+'" stroke-width="1.7" stroke-linecap="round">'+
+      '<line x1="'+x+'" y1="23" x2="'+x+'" y2="28"/><line x1="'+(x-2)+'" y1="24.4" x2="'+(x+2)+'" y2="26.6"/>'+
+      '<line x1="'+(x+2)+'" y1="24.4" x2="'+(x-2)+'" y2="26.6"/></g>';});}
+  else if (kind==='fog'){ o = '<path d="M9.5 17.5h13a4.6 4.6 0 0 0 .4-9.2 6.5 6.5 0 0 0-12.4 1.4 4 4 0 0 0-1 7.8Z" fill="'+s.b+'" stroke="'+s.a+'" stroke-width="1.8"/>';
+      [[8,21.5,24],[6.5,25,25.5],[8,28.5,24]].forEach(function(l){o+='<line x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[1]+'" stroke="'+s.a+'" stroke-width="1.9" stroke-linecap="round"/>';});}
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 32 32" role="img" aria-label="'+s.label+'">'+o+'</svg>';
+}
+
+/* ---------- state ---------- */
+var span = 'today';
+var data = null;
+var el = function(id){ return document.getElementById(id); };
+var esc = function(t){ var d=document.createElement('div'); d.textContent=t==null?'':t; return d.innerHTML; };
+
+function header(){
+  var h = new Date().getHours();
+  el('greet').textContent = h<12?'Good morning':(h<18?'Good afternoon':'Good evening');
+  el('when').textContent = new Date().toLocaleDateString('en-US',
+    {weekday:'long',month:'long',day:'numeric'}) + ' · ' +
+    new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+}
+
+function renderWx(w, err){
+  if (err){ el('wx').innerHTML = '<span class="err">'+esc(err)+'</span>'; return; }
+  var h = new Date().getHours(), night = h<6||h>=19;
+  var k = kindFromCode(w.code, night), s = SKY[k];
+  document.documentElement.style.setProperty('--tint', s.tint);
+  el('badge').innerHTML = '<span class="badge">'+icon(k,26)+'<span class="tab">'+w.temp+'°</span></span>';
+  var fc = w.days.map(function(d){
+    return '<div class="fd"><div class="dd">'+esc(d.day)+'</div>'+icon(kindFromCode(d.code,false),26)+
+           '<div class="hh tab">'+d.high+'°</div><div class="ll tab">'+d.low+'°</div></div>';
+  }).join('');
+  el('wx').innerHTML = '<div class="cur">'+icon(k,46)+'<span class="deg tab">'+w.temp+'°</span>'+
+    '<span class="cond">'+s.label+'<br><span class="tab">H '+w.high+'° · L '+w.low+'°</span></span></div>'+
+    '<div class="fc">'+fc+'</div>';
+}
+
+function renderEvents(list, err){
+  if (err){ el('evBody').innerHTML = '<p class="err">'+esc(err)+'</p>'; return; }
+  if (!list.length){
+    el('evBody').innerHTML = '<p class="muted">Nothing on the calendar '+
+      (span==='today'?'for the rest of today':'in the next seven days')+'.</p>';
+    return;
+  }
+  el('evBody').innerHTML = '<ul class="plain">'+list.map(function(e){
+    return '<li><div class="ev"><div><div class="t tab">'+esc(e.time)+'</div><div class="d">'+esc(e.day)+
+      '</div></div><div><div class="ti">'+esc(e.title)+'</div>'+
+      (e.where?'<div class="w">'+esc(e.where)+'</div>':'')+'</div></div></li>';
+  }).join('')+'</ul>';
+}
+
+function renderReminders(r, err){
+  if (err){ el('rmBody').innerHTML = '<p class="err">'+esc(err)+'</p>'; return; }
+  if (!r || !r.items || !r.items.length){
+    el('rmBody').innerHTML = '<p class="muted">Nothing received yet. Run the Shortcut on your phone once to '+
+      'push your Reminders list here.</p>';
+    el('rmMeta').textContent = 'Waiting';
+    return;
+  }
+  el('rmMeta').textContent = 'Updated ' + new Date(r.at).toLocaleString('en-US',
+    {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  el('rmBody').innerHTML = '<ul class="plain">'+r.items.map(function(i){
+    return '<li class="rm"><div class="ti">'+esc(i.title)+'</div>'+
+      (i.due?'<span class="due">'+esc(i.due)+'</span> ':'')+
+      (i.list?'<span class="lst">'+esc(i.list)+'</span>':'')+'</li>';
+  }).join('')+'</ul>';
+}
+
+function renderTraining(t, sp, err){
+  if (err){ el('trBody').innerHTML = '<p class="err">'+esc(err)+'</p>'; return; }
+  var pct = function(a,b){ return Math.min(100, b?(a/b)*100:0); };
+  var inputs = '';
+  for (var i=0;i<t.setsPerDay;i++){
+    var v = t.todaySets[i]==null?'':t.todaySets[i];
+    inputs += '<input id="set'+i+'" inputmode="numeric" value="'+v+'" placeholder="'+t.repsPerSet+
+              '" aria-label="Set '+(i+1)+'">';
+  }
+  el('trMeta').textContent = 'Bodyweight_Tracker · ' + t.date;
+  el('trBody').innerHTML =
+  '<div class="trow">'+
+    '<div class="tcell" style="--c:var(--deep);--bgc:#F1F5F9"><div class="k">Push-ups today</div>'+
+      '<div class="v tab" id="pvVal">'+t.todayVolume+' <small>/ '+t.dailyTarget+'</small></div>'+
+      '<div class="s tab">'+t.setsPerDay+' × '+t.repsPerSet+' · day '+t.programDay+', week '+t.week+'</div>'+
+      '<div class="bar"><i id="pvBar" style="width:'+pct(t.todayVolume,t.dailyTarget)+'%"></i></div></div>'+
+    '<div class="tcell" style="--c:var(--teal);--bgc:#EEF6F4"><div class="k">Walking lunges today</div>'+
+      '<div class="v tab" id="lvVal">'+t.lungeToday+' <small>/ '+t.lungeGoal+'</small></div>'+
+      '<div class="s tab">'+t.lungeTotal+' total · goal hit '+t.lungeDaysHit+'/'+t.lungeDaysLogged+' days</div>'+
+      '<div class="bar"><i id="lvBar" style="width:'+pct(t.lungeToday,t.lungeGoal)+'%"></i></div></div>'+
+    '<div class="tcell" style="--c:var(--amber);--bgc:#FAF4E8"><div class="k">Sprints this week</div>'+
+      '<div class="v tab">'+sp.done.length+' <small>/ '+sp.goal+'</small></div>'+
+      '<div class="s">'+(sp.done.length?esc(sp.done.join(' · ')):'None logged yet')+'</div>'+
+      '<div class="spr" id="sprPips"></div></div>'+
+  '</div>'+
+  '<div class="entry"><h3>Enter today</h3>'+
+    '<div class="setrow">'+inputs+'<span class="tot tab" id="setTotal"></span></div>'+
+    '<div class="lrow"><label for="lgIn">Walking lunges</label>'+
+      '<input id="lgIn" inputmode="numeric" value="'+(t.lungeToday||'')+'" placeholder="'+t.lungeGoal+'"></div>'+
+    '<div class="saverow"><button class="save" id="saveBtn">Save to sheet</button>'+
+      '<span id="saveMsg"></span></div>'+
+    (t.hasTodayRow?'':'<p class="err">No row on the Daily Log for today — the plan may have ended.</p>')+
+  '</div>';
+
+  var pips = '';
+  for (var j=0;j<sp.goal;j++) pips += '<span class="pip2'+(j<sp.done.length?' on':'')+'">'+(j+1)+'</span>';
+  pips += '<button class="ghost" id="sprAdd">Log sprint</button>';
+  if (sp.done.length) pips += '<button class="ghost" id="sprUndo">Undo</button>';
+  el('sprPips').innerHTML = pips;
+
+  el('sprAdd').onclick = function(){ this.disabled=true;
+    google.script.run.withSuccessHandler(function(s){ data.sprints=s; renderTraining(data.training,s); })
+      .logSprint(); };
+  if (el('sprUndo')) el('sprUndo').onclick = function(){ this.disabled=true;
+    google.script.run.withSuccessHandler(function(s){ data.sprints=s; renderTraining(data.training,s); })
+      .undoSprint(); };
+
+  function total(){
+    var n=0; for (var i=0;i<t.setsPerDay;i++) n += parseInt(el('set'+i).value,10)||0;
+    el('setTotal').textContent = '= '+n+' reps';
+  }
+  for (var i2=0;i2<t.setsPerDay;i2++) el('set'+i2).addEventListener('input', total);
+  total();
+
+  el('saveBtn').onclick = function(){
+    var btn=this; btn.disabled=true; el('saveMsg').className=''; el('saveMsg').textContent='Saving…';
+    var sets=[]; for (var i=0;i<t.setsPerDay;i++) sets.push(el('set'+i).value);
+    google.script.run
+      .withSuccessHandler(function(){
+        google.script.run.withSuccessHandler(function(fresh){
+          data.training = fresh; renderTraining(fresh, data.sprints);
+          el('saveMsg').className='ok'; el('saveMsg').textContent='Saved';
+          setTimeout(function(){ if(el('saveMsg')) el('saveMsg').textContent=''; }, 2500);
+        }).withFailureHandler(fail).logLunges(el('lgIn').value);
+      })
+      .withFailureHandler(fail).logPushups(sets);
+    function fail(e){ btn.disabled=false; el('saveMsg').className='err';
+      el('saveMsg').textContent = e.message || 'Could not save'; }
+  };
+}
+
+function renderWeeklies(w, err){
+  if (err){ el('wkBody').innerHTML = '<p class="err">'+esc(err)+'</p>'; return; }
+  if (!w || !w.items || !w.items.length){
+    el('wkBody').innerHTML = '<p class="muted">No active items on the Weeklies sheet yet.</p>';
+    el('wkMeta').textContent = 'This week';
+    return;
+  }
+  el('wkMeta').textContent = w.doneCount + ' / ' + w.items.length + ' this week';
+  el('wkBody').innerHTML = '<ul class="plain">'+w.items.map(function(i){
+    return '<li><label class="wk"><input type="checkbox" data-item="'+esc(i.item)+'"'+
+      (i.doneThisWeek?' checked':'')+'>'+
+      '<span class="ti">'+esc(i.item)+'</span>'+
+      (i.category?'<span class="cat">'+esc(i.category)+'</span>':'')+
+      '<span class="times tab">'+i.timesDone+'&times;</span></label></li>';
+  }).join('')+'</ul>';
+  Array.prototype.forEach.call(el('wkBody').querySelectorAll('input[type=checkbox]'), function(cb){
+    cb.addEventListener('change', function(){
+      var box = this, was = !box.checked; box.disabled = true;
+      google.script.run.withSuccessHandler(function(fresh){
+        data.weeklies = fresh; renderWeeklies(fresh);
+      }).withFailureHandler(function(){
+        box.disabled = false; box.checked = was;
+      }).toggleWeekly(box.getAttribute('data-item'));
+    });
+  });
+}
+
+function load(){
+  el('refreshBtn').disabled = true;
+  google.script.run.withSuccessHandler(function(d){
+    data = d;
+    el('refreshBtn').disabled = false;
+    renderWx(d.weather, d.errors.weather);
+    renderEvents(d.events||[], d.errors.events);
+    renderReminders(d.reminders, d.errors.reminders);
+    renderWeeklies(d.weeklies, d.errors.weeklies);
+    if (d.training) renderTraining(d.training, d.sprints||{done:[],goal:2});
+    else el('trBody').innerHTML = '<p class="err">'+esc(d.errors.training||'Unavailable')+'</p>';
+  }).withFailureHandler(function(e){
+    el('refreshBtn').disabled = false;
+    el('trBody').innerHTML = '<p class="err">'+esc(e.message||'Load failed')+'</p>';
+  }).getAll(span);
+}
+
+el('refreshBtn').onclick = load;
+el('spanToday').onclick = function(){ span='today';
+  this.setAttribute('aria-pressed','true'); el('spanWeek').setAttribute('aria-pressed','false');
+  el('evBody').innerHTML='<div class="skel"></div>';
+  google.script.run.withSuccessHandler(function(l){renderEvents(l);}).getEvents('today'); };
+el('spanWeek').onclick = function(){ span='week';
+  this.setAttribute('aria-pressed','true'); el('spanToday').setAttribute('aria-pressed','false');
+  el('evBody').innerHTML='<div class="skel"></div>';
+  google.script.run.withSuccessHandler(function(l){renderEvents(l);}).getEvents('week'); };
+
+header();
+setInterval(header, 30000);
+load();
+</script>
+</body>
+</html>
